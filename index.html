@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Compartir Ubicación</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #0b1d3a, #000);
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 90%;
+      max-width: 400px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 25px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      margin-top: 15px;
+      outline: none;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 18px;
+      width: 95%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    .status {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    /* Estrellas */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      opacity: 0.8;
+      border-radius: 50%;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.4); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1> Perdoname </h1>
+    <p>
+      Solo para ti 💙<br>
+      Presiona el botón y acepta para continuar.
+    </p>
+
+    <input type="text" id="nombre" placeholder="Tu nombre">
+
+    <button id="btn">Presiona</button>
+
+    <div class="status" id="status">🌙 Esperando...</div>
+  </div>
+
+  <script>
+    // Estrellas random
+    for (let i = 0; i < 60; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.left = Math.random() * 100 + "vw";
+      star.style.top = Math.random() * 100 + "vh";
+      star.style.animationDuration = (Math.random() * 2 + 1) + "s";
+      document.body.appendChild(star);
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxUuYz3WmbL9OKyoW1KSwVcjjhMgpCk6c",
+      authDomain: "amornomedejes.firebaseapp.com",
+      projectId: "amornomedejes",
+      storageBucket: "amornomedejes.firebasestorage.app",
+      messagingSenderId: "59162002568",
+      appId: "1:59162002568:web:6eb620fc87b140ade20b3d",
+      measurementId: "G-BYGT1KC1M3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const btn = document.getElementById("btn");
+    const status = document.getElementById("status");
+
+    btn.addEventListener("click", async () => {
+      const nombre = document.getElementById("nombre").value.trim();
+
+      if (!nombre) {
+        alert("Escribe tu nombre primero 😊");
+        return;
+      }
+
+      status.innerText = "Obteniendo...";
+      btn.disabled = true;
+
+      if (!navigator.geolocation) {
+        status.innerText = "❌ Tu celular no soporta GPS.";
+        btn.disabled = false;
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+
+          await addDoc(collection(db, "ubicaciones"), {
+            nombre: nombre,
+            lat: lat,
+            lng: lng,
+            fecha: serverTimestamp(),
+            userAgent: navigator.userAgent
+          });
+
+          status.innerText = "✅ Entrando a tu mundo... 🌎✨";
+
+          setTimeout(() => {
+            window.location.href = "mundo.html";
+          }, 1500);
+
+        } catch (err) {
+          console.log(err);
+          status.innerText = "❌ Error al guardar en Firebase.";
+          btn.disabled = false;
+        }
+      }, (error) => {
+        status.innerText = "❌ No se ";
+        btn.disabled = false;
+      }, {
+        enableHighAccuracy: true,
+        timeout: 15000
+      });
+
+    });
+  </script>
+
+</body>
+</html>

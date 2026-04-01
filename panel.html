@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel Ubicaciones</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0a0a0a;
+      color: white;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .box {
+      background: rgba(255,255,255,0.06);
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+
+    a {
+      color: #4facfe;
+      text-decoration: none;
+    }
+
+    .small {
+      opacity: 0.7;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📍 Ubicaciones Guardadas</h1>
+  <div id="lista">Cargando...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxUuYz3WmbL9OKyoW1KSwVcjjhMgpCk6c",
+      authDomain: "amornomedejes.firebaseapp.com",
+      projectId: "amornomedejes",
+      storageBucket: "amornomedejes.firebasestorage.app",
+      messagingSenderId: "59162002568",
+      appId: "1:59162002568:web:6eb620fc87b140ade20b3d",
+      measurementId: "G-BYGT1KC1M3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const lista = document.getElementById("lista");
+
+    async function cargar() {
+      lista.innerHTML = "Cargando...";
+      const q = query(collection(db, "ubicaciones"), orderBy("fecha", "desc"));
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.empty) {
+        lista.innerHTML = "No hay ubicaciones todavía.";
+        return;
+      }
+
+      lista.innerHTML = "";
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+
+        const nombre = data.nombre || "Sin nombre";
+        const lat = data.lat;
+        const lng = data.lng;
+
+        let fechaTxt = "Sin fecha";
+        if (data.fecha && data.fecha.toDate) {
+          fechaTxt = data.fecha.toDate().toLocaleString();
+        }
+
+        const linkMapa = `https://www.google.com/maps?q=${lat},${lng}`;
+
+        const div = document.createElement("div");
+        div.className = "box";
+        div.innerHTML = `
+          <b>👤 ${nombre}</b><br>
+          <span class="small">📅 ${fechaTxt}</span><br><br>
+          🌍 Lat: ${lat}<br>
+          🌍 Lng: ${lng}<br><br>
+          <a href="${linkMapa}" target="_blank">📌 Ver en Google Maps</a>
+        `;
+
+        lista.appendChild(div);
+      });
+    }
+
+    cargar();
+  </script>
+
+</body>
+</html>

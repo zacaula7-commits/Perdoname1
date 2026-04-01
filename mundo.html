@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Mundo</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at top, #1a2a6c, #000);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+
+    p {
+      font-size: 16px;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    .planet {
+      margin: 30px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #00c6ff, #0072ff);
+      box-shadow: 0 0 30px rgba(0, 140, 255, 0.8);
+      position: relative;
+      animation: spin 10s linear infinite;
+    }
+
+    .planet::before {
+      content: "";
+      position: absolute;
+      top: 30px;
+      left: 40px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+    }
+
+    .planet::after {
+      content: "";
+      position: absolute;
+      bottom: 40px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.12);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .message {
+      background: rgba(255,255,255,0.07);
+      padding: 18px;
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    /* estrellas */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      opacity: 0.8;
+      border-radius: 50%;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.6); }
+    }
+
+    /* meteoritos */
+    .meteor {
+      position: absolute;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,1), rgba(255,255,255,0));
+      opacity: 0.8;
+      transform: rotate(-20deg);
+      animation: fly 3s linear infinite;
+    }
+
+    @keyframes fly {
+      from {
+        transform: translateX(-200px) translateY(-200px) rotate(-20deg);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(120vw) translateY(120vh) rotate(-20deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="message">
+      <h1>🌎✨ Bienvenido a mi mundo</h1>
+      <p>
+        Perdoname por todo 💙<br>
+        Solo quiero saber que estás bien.<br><br>
+        En mi universo, tú eres lo mas importante.
+      </p>
+    </div>
+
+    <div class="planet"></div>
+
+    <p style="opacity:0.8;">
+      ⭐ Que el cielo siempre te cuide ⭐
+    </p>
+  </div>
+
+  <script>
+    // Estrellas
+    for (let i = 0; i < 100; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.left = Math.random() * 100 + "vw";
+      star.style.top = Math.random() * 100 + "vh";
+      star.style.animationDuration = (Math.random() * 2 + 1) + "s";
+      document.body.appendChild(star);
+    }
+
+    // Meteoritos random
+    setInterval(() => {
+      const meteor = document.createElement("div");
+      meteor.className = "meteor";
+      meteor.style.top = Math.random() * 50 + "vh";
+      meteor.style.left = "-150px";
+      meteor.style.animationDuration = (Math.random() * 2 + 2) + "s";
+      document.body.appendChild(meteor);
+
+      setTimeout(() => meteor.remove(), 4000);
+    }, 1500);
+  </script>
+
+</body>
+</html>
